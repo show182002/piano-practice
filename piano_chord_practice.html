@@ -43,7 +43,7 @@
     .bar-card {
       position: relative;
       border-radius: 14px;
-      padding: 10px 10px 8px 10px;
+      padding: 12px 8px 8px 8px;
       background: rgba(15, 23, 42, 0.72);
       border: 1.5px solid rgba(51, 65, 85, 0.7);
       transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
@@ -52,12 +52,12 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 74px;
+      min-height: 76px;
     }
 
     .bar-card:hover {
-      border-color: rgba(251, 191, 36, 0.45);
-      background: rgba(30, 41, 59, 0.85);
+      border-color: rgba(251, 191, 36, 0.55);
+      background: rgba(30, 41, 59, 0.88);
     }
 
     .bar-card.completed {
@@ -88,7 +88,7 @@
       width: 100%;
       max-width: 1000px;
       margin: 0 auto;
-      height: 175px;
+      height: 178px;
       display: flex;
       background: #090b12;
       padding: 8px 8px 12px 8px;
@@ -97,7 +97,7 @@
     }
 
     @media (max-width: 640px) {
-      .piano-wrapper { height: 145px; padding: 5px 5px 8px 5px; }
+      .piano-wrapper { height: 148px; padding: 5px 5px 8px 5px; }
     }
 
     .white-keys-layer {
@@ -119,7 +119,7 @@
       flex-direction: column;
       justify-content: flex-end;
       align-items: center;
-      padding-bottom: 8px;
+      padding-bottom: 7px;
       cursor: pointer;
       transition: transform 0.05s ease, background 0.1s ease, box-shadow 0.1s ease;
       box-shadow: 0 4px 0 #cbd5e1;
@@ -167,7 +167,7 @@
       position: absolute;
       top: 0;
       height: 100%;
-      width: 4.5%;
+      width: 4.6%;
       transform: translateX(-50%);
       background: linear-gradient(180deg, #334155 0%, #0f172a 70%, #020617 100%);
       border-radius: 0 0 7px 7px;
@@ -227,6 +227,44 @@
     }
     .black-key .key-shortcut { color: #cbd5e1; opacity: 0.45; }
 
+    /* Finger Number Badge on Target Keys */
+    .finger-badge {
+      display: none;
+      width: 21px;
+      height: 21px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 21px;
+      text-align: center;
+      margin-bottom: 5px;
+      background: #0f172a;
+      color: #fbbf24;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+    .black-key .finger-badge {
+      width: 19px;
+      height: 19px;
+      line-height: 17px;
+      font-size: 10px;
+      background: #ffffff;
+      color: #0f172a;
+      border-color: rgba(15, 23, 42, 0.25);
+    }
+    .show-fingers .target .finger-badge,
+    .show-fingers .hit .finger-badge {
+      display: inline-block;
+    }
+    .white-key.hit .finger-badge {
+      background: #064e3b;
+      color: #a7f3d0;
+    }
+    .black-key.hit .finger-badge {
+      background: #d1fae5;
+      color: #064e3b;
+    }
+
     .root-dot {
       width: 6px;
       height: 6px;
@@ -237,6 +275,9 @@
     }
     .black-key .root-dot { background: #ffffff; }
     .is-root .root-dot { display: block; }
+    /* When finger badge is shown on a target key, hide the tiny root dot to avoid clutter */
+    .show-fingers .target.is-root .root-dot,
+    .show-fingers .hit.is-root .root-dot { display: none; }
 
     /* Beat Dots */
     .beat-dot {
@@ -257,6 +298,15 @@
 </head>
 <body class="flex flex-col">
 
+  <!-- Global Drag-and-Drop Overlay for .txt Lyrics -->
+  <div id="dropOverlay" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-6 pointer-events-none">
+    <div class="border-2 border-dashed border-amber-400 rounded-3xl px-10 py-12 text-center bg-slate-900/90 shadow-2xl">
+      <div class="text-4xl mb-3">📄</div>
+      <p class="text-lg font-bold text-amber-300">放開匯入歌詞 .txt 檔</p>
+      <p class="text-xs text-slate-400 mt-1">會自動對位套用到目前歌曲，並永久儲存喺瀏覽器</p>
+    </div>
+  </div>
+
   <!-- Top Minimal Bar -->
   <header class="w-full max-w-5xl mx-auto px-4 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
     <div class="flex items-center gap-2.5">
@@ -265,7 +315,7 @@
       </div>
       <div>
         <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">ChordPlay 全曲一覽</h1>
-        <p id="songMetaSub" class="text-[11px] text-slate-400">原調 Ab 大調 · 62 BPM · 點任何一格即可跳轉</p>
+        <p id="songMetaSub" class="text-[11px] text-slate-400">原調 Ab 大調 · 62 BPM · 點任何一格即發聲跳轉</p>
       </div>
     </div>
 
@@ -282,7 +332,7 @@
 
       <button id="lyricsBtn" type="button"
         class="text-xs font-medium px-2.5 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-slate-300 hover:text-white hover:border-amber-400/50 transition">
-        貼歌詞
+        歌詞／.txt
       </button>
 
       <button id="muteBtn" type="button" aria-label="開關聲音"
@@ -299,9 +349,9 @@
     <div class="flex items-center justify-between gap-2 flex-wrap shrink-0">
       <div id="sectionTabs" class="flex items-center gap-1.5 flex-wrap"></div>
       <div class="flex items-center gap-2 text-xs text-slate-400">
-        <span id="progressText" class="font-semibold text-amber-300">第 1 / 38 格</span>
+        <span id="progressText" class="font-semibold text-amber-300">第 1 / 56 格</span>
         <div class="w-24 sm:w-32 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-          <div id="progressFill" class="h-full bg-amber-400 transition-all duration-200" style="width: 3%"></div>
+          <div id="progressFill" class="h-full bg-amber-400 transition-all duration-200" style="width: 2%"></div>
         </div>
       </div>
     </div>
@@ -309,19 +359,18 @@
     <!-- Full-Song Chord Sheet Container -->
     <section id="fullSongSheet"
       class="song-sheet-scroll flex-1 min-h-0 overflow-y-auto rounded-2xl bg-slate-950/60 border border-slate-800/90 p-3 sm:p-4 space-y-4">
-      <!-- Dynamically populated with ALL sections and ALL chord bars -->
     </section>
 
     <!-- Compact Control + Active Chord Status Strip -->
-    <section class="w-full max-w-[1000px] mx-auto bg-slate-900/90 border border-slate-800 rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-      <!-- Left: Current Chord & Live Note Pills -->
-      <div class="flex items-center gap-2.5">
+    <section class="w-full max-w-[1000px] mx-auto bg-slate-900/90 border border-slate-800 rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <!-- Left: Current Chord & Live Note + Finger Pills -->
+      <div class="flex items-center gap-2">
         <div class="flex items-center gap-1.5">
           <span class="text-[11px] text-slate-400">而家</span>
-          <span id="currentChordBadge" class="text-lg sm:text-xl font-extrabold text-amber-400 min-w-[42px]">Ab</span>
+          <span id="currentChordBadge" class="text-lg sm:text-xl font-extrabold text-amber-400 min-w-[40px]">Ab</span>
         </div>
         <div id="chordNotesPills" class="flex items-center gap-1"></div>
-        <div id="beatDots" class="hidden sm:flex items-center gap-1.5 ml-1 pl-2 border-l border-slate-800">
+        <div id="beatDots" class="hidden md:flex items-center gap-1.5 ml-1 pl-2 border-l border-slate-800">
           <span class="beat-dot"></span>
           <span class="beat-dot"></span>
           <span class="beat-dot"></span>
@@ -350,6 +399,10 @@
           class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
           👂 試聽
         </button>
+        <button id="fingerHintBtn" type="button"
+          class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/50 transition">
+          👆 指法：開
+        </button>
         <button id="loopSectionBtn" type="button"
           class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
           🔁 單段：關
@@ -363,7 +416,7 @@
       <!-- Right: BPM -->
       <div class="flex items-center gap-1.5">
         <span class="text-[11px] font-semibold text-slate-400">速度 <strong id="bpmVal" class="text-amber-400">62</strong></span>
-        <input id="bpmSlider" type="range" min="40" max="100" step="2" value="62" class="w-16 sm:w-20 cursor-pointer" />
+        <input id="bpmSlider" type="range" min="40" max="100" step="2" value="62" class="w-14 sm:w-20 cursor-pointer" />
       </div>
     </section>
 
@@ -371,37 +424,57 @@
     <section class="w-full shrink-0 pb-1">
       <div class="flex items-center justify-between max-w-[1000px] mx-auto mb-1 px-1">
         <p class="text-[11px] text-slate-400">
-          <span class="inline-block w-2 h-2 rounded-sm bg-amber-400 align-middle mr-1"></span>黃燈＝要按嘅鍵（圓點係根音）
+          <span class="inline-block w-2 h-2 rounded-sm bg-amber-400 align-middle mr-1"></span>黃燈＝要按嘅鍵
           <span class="mx-1.5 text-slate-600">|</span>
           <span class="inline-block w-2 h-2 rounded-sm bg-emerald-400 align-middle mr-1"></span>綠燈＝已按啱
+          <span class="mx-1.5 text-slate-600">|</span>
+          <span class="text-amber-300/90">數字 1–5＝右手建議指法（1拇指 → 5尾指）</span>
         </p>
-        <span class="text-[11px] text-slate-500 hidden sm:inline">← / → 跳格 · 空白鍵 試聽／播放</span>
+        <span class="text-[11px] text-slate-500 hidden sm:inline">可直接拖放 .txt 匯入歌詞 · 跨改版自動保留</span>
       </div>
 
-      <div id="piano" class="piano-wrapper">
+      <div id="piano" class="piano-wrapper show-fingers">
         <div id="whiteKeysLayer" class="white-keys-layer"></div>
         <div id="blackKeysLayer" class="black-keys-layer"></div>
       </div>
     </section>
   </main>
 
-  <!-- Lyrics Paste Modal (Zero copyrighted lyrics preloaded) -->
-  <div id="lyricsModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-5 shadow-2xl">
+  <!-- Lyrics Paste & .txt Drag-and-Drop Modal -->
+  <div id="lyricsModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xl p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-2">
-        <h2 class="text-base font-bold text-white">自訂填詞盒（唔預載版權歌詞）</h2>
+        <h2 class="text-base font-bold text-white">歌詞管理（拖放 .txt · 跨改版永久保留）</h2>
         <button id="closeLyricsBtn" type="button" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
       </div>
       <p class="text-xs text-slate-400 mb-3">
-        每一行對應全曲譜面入面嘅一格和弦（由第 1 格起），貼入之後會直接顯示喺每一格和弦上面，只儲存喺你瀏覽器本地。
+        可先下載已對齊格號嘅 `.txt` 模板填好再拖入網頁，或直接喺下面每行貼一句（支援 `06 [Ab] 歌詞` 格式或純逐行文字）。
       </p>
-      <textarea id="lyricsInput" rows="9" placeholder="第 1 格歌詞（如係前奏可留空一行）&#10;第 2 格歌詞&#10;第 3 格歌詞..."
-        class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50 resize-y"></textarea>
+
+      <!-- Template Download / Upload / Export Row -->
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <button id="downloadTemplateBtn" type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/40 transition">
+          📥 下載對位模板 .txt
+        </button>
+        <label class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+          📂 選擇 .txt 匯入
+          <input id="lyricsFileInput" type="file" accept=".txt,text/plain" class="hidden" />
+        </label>
+        <button id="exportLyricsBtn" type="button"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition">
+          💾 匯出備份 .txt
+        </button>
+      </div>
+
+      <textarea id="lyricsInput" rows="9" placeholder="支援兩種格式：&#10;1) 模板格號格式：06 [Ab] 你嘅歌詞&#10;2) 純逐行格式：第 1 行對應第 1 格，第 2 行對應第 2 格..."
+        class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs sm:text-sm text-slate-100 font-mono focus:outline-none focus:ring-2 focus:ring-amber-400/50 resize-y"></textarea>
+
       <div class="flex items-center justify-between mt-4">
-        <button id="clearLyricsBtn" type="button" class="text-xs text-rose-400 hover:text-rose-300 font-medium">清空歌詞</button>
+        <button id="clearLyricsBtn" type="button" class="text-xs text-rose-400 hover:text-rose-300 font-medium">清空呢首歌歌詞</button>
         <div class="flex items-center gap-2">
           <button id="cancelLyricsBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700">取消</button>
-          <button id="saveLyricsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 hover:bg-amber-400">套用歌詞</button>
+          <button id="saveLyricsBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 hover:bg-amber-400">套用並永久儲存</button>
         </div>
       </div>
     </div>
@@ -412,11 +485,12 @@
 
   <script>
     // =========================================================================
-    // 1. Music Data: 2-Octave Keyboard (C3=48 to B4=71) & Chord Library
+    // 1. Music Data: 2-Octave Keyboard (C3=48 to B4=71) & Chord + Finger Library
     // =========================================================================
     const NOTE_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
     const KEYBOARD_START_MIDI = 48; // C3
     const KEYBOARD_END_MIDI = 71;   // B4
+    const LYRICS_STORAGE_KEY = 'chordplay_lyrics_store'; // Permanent key across HTML updates
 
     const PC_KEY_MAP = {
       'a': 48, 'w': 49, 's': 50, 'e': 51, 'd': 52, 'f': 53, 't': 54,
@@ -426,37 +500,37 @@
     const MIDI_TO_PC_LABEL = {};
     Object.entries(PC_KEY_MAP).forEach(([k, m]) => { MIDI_TO_PC_LABEL[m] = k.toUpperCase(); });
 
-    // Ergonomic close-position piano chord voicings within C3 (48) - B4 (71)
+    // Ergonomic piano chord voicings (C3-B4) + standard right-hand finger numbers (1=thumb..5=pinky)
     const CHORDS = {
       // Ab Major (明年今日 原調)
-      'Ab':    { label: 'Ab',    notes: [56, 60, 63],     root: 56 }, // Ab3, C4, Eb4
-      'Eb/G':  { label: 'Eb/G',  notes: [55, 58, 63],     root: 55 }, // G3, Bb3, Eb4
-      'Eb':    { label: 'Eb',    notes: [51, 55, 58],     root: 51 }, // Eb3, G3, Bb3
-      'Eb/Bb': { label: 'Eb/Bb', notes: [58, 63, 67],     root: 58 }, // Bb3, Eb4, G4
-      'Fm':    { label: 'Fm',    notes: [53, 56, 60],     root: 53 }, // F3, Ab3, C4
-      'Db':    { label: 'Db',    notes: [56, 61, 65],     root: 61 }, // Ab3, Db4, F4
-      'Dbm':   { label: 'Dbm',   notes: [56, 61, 64],     root: 61 }, // Ab3, Db4, E4
-      'Bbm7':  { label: 'Bbm7',  notes: [58, 61, 65, 68], root: 58 }, // Bb3, Db4, F4, Ab4
-      'Gb':    { label: 'Gb',    notes: [54, 58, 61],     root: 54 }, // Gb3, Bb3, Db4
-      'C7':    { label: 'C7',    notes: [48, 52, 55, 58], root: 48 }, // C3, E3, G3, Bb3
+      'Ab':    { label: 'Ab',    notes: [56, 60, 63],     fingers: [1, 3, 5],    root: 56 },
+      'Eb/G':  { label: 'Eb/G',  notes: [55, 58, 63],     fingers: [1, 2, 5],    root: 55 },
+      'Eb':    { label: 'Eb',    notes: [51, 55, 58],     fingers: [1, 3, 5],    root: 51 },
+      'Eb/Bb': { label: 'Eb/Bb', notes: [58, 63, 67],     fingers: [1, 3, 5],    root: 58 },
+      'Fm':    { label: 'Fm',    notes: [53, 56, 60],     fingers: [1, 2, 5],    root: 53 },
+      'Db':    { label: 'Db',    notes: [56, 61, 65],     fingers: [1, 3, 5],    root: 61 },
+      'Dbm':   { label: 'Dbm',   notes: [56, 61, 64],     fingers: [1, 3, 5],    root: 61 },
+      'Bbm7':  { label: 'Bbm7',  notes: [58, 61, 65, 68], fingers: [1, 2, 3, 5], root: 58 },
+      'Gb':    { label: 'Gb',    notes: [54, 58, 61],     fingers: [1, 3, 5],    root: 54 },
+      'C7':    { label: 'C7',    notes: [48, 52, 55, 58], fingers: [1, 2, 3, 5], root: 48 },
 
       // C Major (好久不見 原調) & G Major (然後怎樣)
-      'C':     { label: 'C',     notes: [60, 64, 67],     root: 60 },
-      'G':     { label: 'G',     notes: [55, 59, 62],     root: 55 },
-      'G/B':   { label: 'G/B',   notes: [59, 62, 67],     root: 59 },
-      'Am':    { label: 'Am',    notes: [57, 60, 64],     root: 57 },
-      'Am7':   { label: 'Am7',   notes: [57, 60, 64, 67], root: 57 },
-      'Em':    { label: 'Em',    notes: [52, 55, 59],     root: 52 },
-      'F':     { label: 'F',     notes: [53, 57, 60],     root: 53 },
-      'Fmaj7': { label: 'Fmaj7', notes: [53, 57, 60, 64], root: 53 },
-      'Dm':    { label: 'Dm',    notes: [50, 53, 57],     root: 50 },
-      'A7':    { label: 'A7',    notes: [57, 61, 64, 67], root: 57 },
-      'Bm7':   { label: 'Bm7',   notes: [59, 62, 66, 69], root: 59 },
-      'Cm':    { label: 'Cm',    notes: [60, 63, 67],     root: 60 },
-      'D7':    { label: 'D7',    notes: [50, 54, 57, 60], root: 50 },
+      'C':     { label: 'C',     notes: [60, 64, 67],     fingers: [1, 3, 5],    root: 60 },
+      'G':     { label: 'G',     notes: [55, 59, 62],     fingers: [1, 3, 5],    root: 55 },
+      'G/B':   { label: 'G/B',   notes: [59, 62, 67],     fingers: [1, 2, 5],    root: 59 },
+      'Am':    { label: 'Am',    notes: [57, 60, 64],     fingers: [1, 3, 5],    root: 57 },
+      'Am7':   { label: 'Am7',   notes: [57, 60, 64, 67], fingers: [1, 2, 3, 5], root: 57 },
+      'Em':    { label: 'Em',    notes: [52, 55, 59],     fingers: [1, 3, 5],    root: 52 },
+      'F':     { label: 'F',     notes: [53, 57, 60],     fingers: [1, 3, 5],    root: 53 },
+      'Fmaj7': { label: 'Fmaj7', notes: [53, 57, 60, 64], fingers: [1, 2, 3, 5], root: 53 },
+      'Dm':    { label: 'Dm',    notes: [50, 53, 57],     fingers: [1, 3, 5],    root: 50 },
+      'A7':    { label: 'A7',    notes: [57, 61, 64, 67], fingers: [1, 2, 3, 5], root: 57 },
+      'Bm7':   { label: 'Bm7',   notes: [59, 62, 66, 69], fingers: [1, 2, 3, 5], root: 59 },
+      'Cm':    { label: 'Cm',    notes: [60, 63, 67],     fingers: [1, 3, 5],    root: 60 },
+      'D7':    { label: 'D7',    notes: [50, 54, 57, 60], fingers: [1, 2, 3, 5], root: 50 },
     };
 
-    // Songs (Full-song chord structures — ZERO copyrighted lyrics preloaded)
+    // Songs (Full-song chord structures)
     const SONGS = [
       {
         id: 'ming_nin_gam_yat_ab',
@@ -513,22 +587,49 @@
       mode: 'wait',         // 'wait' | 'auto'
       isPlaying: false,
       loopSection: false,
+      showFingers: true,
       bpm: 62,
       currentBeat: 0,
       muted: false,
       activeMidiNotes: new Set(),
       latchedNotes: new Set(),
       advancingLock: false,
-      userLyrics: {}
+      userLyrics: {}        // { songId: { "0": "text", "5": "text" } }
     };
 
     let autoTimer = null;
     let audioCtx = null;
 
-    try {
-      const saved = localStorage.getItem('chordplay_lyrics_v2');
-      if (saved) state.userLyrics = JSON.parse(saved);
-    } catch (e) {}
+    // Load saved lyrics safely from permanent key (auto-migrating older v2 array format if present)
+    function loadSavedLyrics() {
+      try {
+        const raw = localStorage.getItem(LYRICS_STORAGE_KEY);
+        if (raw) {
+          state.userLyrics = JSON.parse(raw) || {};
+          return;
+        }
+        const legacy = localStorage.getItem('chordplay_lyrics_v2');
+        if (legacy) {
+          const parsed = JSON.parse(legacy) || {};
+          Object.entries(parsed).forEach(([sid, arr]) => {
+            if (Array.isArray(arr)) {
+              const map = {};
+              arr.forEach((line, idx) => { if (line && line.trim()) map[String(idx)] = line.trim(); });
+              state.userLyrics[sid] = map;
+            }
+          });
+          localStorage.setItem(LYRICS_STORAGE_KEY, JSON.stringify(state.userLyrics));
+        }
+      } catch (e) {}
+    }
+
+    function persistLyrics() {
+      try {
+        localStorage.setItem(LYRICS_STORAGE_KEY, JSON.stringify(state.userLyrics));
+      } catch (e) {}
+    }
+
+    loadSavedLyrics();
 
     // =========================================================================
     // 3. Warm Web Audio Synthesizer
@@ -591,7 +692,7 @@
       const chord = CHORDS[chordKey];
       if (!chord) return;
       chord.notes.forEach((m, idx) => {
-        setTimeout(() => playNoteSound(m, 1.35, 0.16), strum ? idx * 35 : 0);
+        setTimeout(() => playNoteSound(m, 1.35, 0.16), strum ? idx * 32 : 0);
       });
     }
 
@@ -613,7 +714,7 @@
     }
 
     // =========================================================================
-    // 4. Build Piano DOM (C3 to B4)
+    // 4. Build Piano DOM (C3 to B4) with Finger Badges
     // =========================================================================
     function isBlackKey(midi) {
       return [1, 3, 6, 8, 10].includes(midi % 12);
@@ -641,6 +742,7 @@
         el.dataset.midi = String(m);
         const pcKey = MIDI_TO_PC_LABEL[m] || '';
         el.innerHTML = `
+          <span class="finger-badge"></span>
           <span class="root-dot"></span>
           <span class="key-note-label">${midiLabel(m)}</span>
           <span class="key-shortcut">${pcKey}</span>
@@ -661,6 +763,7 @@
           el.dataset.midi = String(m);
           const pcKey = MIDI_TO_PC_LABEL[m] || '';
           el.innerHTML = `
+            <span class="finger-badge"></span>
             <span class="root-dot"></span>
             <span class="key-note-label">${midiLabel(m)}</span>
             <span class="key-shortcut">${pcKey}</span>
@@ -705,9 +808,7 @@
           state.advancingLock = true;
           state.completedBars.add(state.currentIndex);
           const activeCard = document.querySelector(`.bar-card[data-idx="${state.currentIndex}"]`);
-          if (activeCard) {
-            activeCard.classList.add('flash-ok');
-          }
+          if (activeCard) activeCard.classList.add('flash-ok');
           setTimeout(() => {
             advanceChord(1);
             state.advancingLock = false;
@@ -753,7 +854,7 @@
       });
       state.flatBars = bars;
 
-      document.getElementById('songMetaSub').textContent = `${song.keyLabel} · ${song.defaultBpm} BPM · 點任何一格即可跳轉`;
+      document.getElementById('songMetaSub').textContent = `${song.keyLabel} · ${song.defaultBpm} BPM · 點任何一格即發聲跳轉`;
       document.getElementById('bpmSlider').value = String(state.bpm);
       document.getElementById('bpmVal').textContent = String(state.bpm);
 
@@ -786,12 +887,15 @@
       renderAll(true);
     }
 
-    function jumpToBar(index) {
+    function jumpToBar(index, playSound = false) {
       if (index < 0 || index >= state.flatBars.length) return;
       state.currentIndex = index;
       state.latchedNotes.clear();
       state.currentBeat = 0;
       renderAll(true);
+      if (playSound) {
+        playChordSound(state.flatBars[index].chordKey, true);
+      }
     }
 
     // =========================================================================
@@ -854,12 +958,108 @@
     }
 
     // =========================================================================
-    // 8. Full-Song Overview Sheet Rendering
+    // 8. Lyrics Template Generation, Parsing & .txt Download / Drag-Drop
+    // =========================================================================
+    function generateLyricsText(includeExisting = false) {
+      const song = SONGS.find(s => s.id === state.songId);
+      const existing = state.userLyrics[state.songId] || {};
+      const lines = [
+        `# ${song.title} — 歌詞對位檔`,
+        `# 保留開頭兩位格號同和弦，喺右邊填上歌詞，完成後直接拖入 ChordPlay 網頁即可`,
+        ``
+      ];
+      let counter = 0;
+      song.sections.forEach((sec) => {
+        lines.push(`# --- ${sec.name} ---`);
+        sec.chords.forEach((chordKey) => {
+          const num = String(counter + 1).padStart(2, '0');
+          const text = includeExisting ? (existing[String(counter)] || '') : '';
+          lines.push(`${num} [${chordKey}] ${text}`);
+          counter++;
+        });
+        lines.push('');
+      });
+      return lines.join('\n');
+    }
+
+    function parseLyricsText(rawText) {
+      const lines = rawText.replace(/\r\n/g, '\n').split('\n');
+      const map = {};
+      let structuredCount = 0;
+
+      // Check if user used numbered template format: "06 [Ab] 歌詞..." or "06: 歌詞..."
+      lines.forEach((line) => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) return;
+        const m = trimmed.match(/^(\d{1,3})\s*(?:\[[^\]]*\])?\s*[:：\-]?\s*(.*)$/);
+        if (m) {
+          const barNum = parseInt(m[1], 10);
+          if (barNum >= 1 && barNum <= state.flatBars.length) {
+            structuredCount++;
+            if (m[2].trim()) map[String(barNum - 1)] = m[2].trim();
+          }
+        }
+      });
+
+      if (structuredCount > 0) return map;
+
+      // Fallback: plain line-by-line mapping
+      const plainMap = {};
+      let barIdx = 0;
+      lines.forEach((line) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('#')) return;
+        if (barIdx < state.flatBars.length) {
+          if (trimmed) plainMap[String(barIdx)] = trimmed;
+          barIdx++;
+        }
+      });
+      return plainMap;
+    }
+
+    function downloadTextFile(filename, content) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    }
+
+    function applyImportedLyricsText(rawText, sourceLabel = '歌詞') {
+      const parsedMap = parseLyricsText(rawText);
+      state.userLyrics[state.songId] = parsedMap;
+      persistLyrics();
+      buildFullSongSheet();
+      renderAll(false);
+      const count = Object.keys(parsedMap).length;
+      showToast(`已套用 ${count} 格${sourceLabel}（已永久儲存）`);
+    }
+
+    function handleTxtFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const content = String(ev.target.result || '');
+        applyImportedLyricsText(content, ` .txt 歌詞（${file.name}）`);
+        const modal = document.getElementById('lyricsModal');
+        if (modal.classList.contains('flex')) {
+          document.getElementById('lyricsInput').value = generateLyricsText(true);
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    // =========================================================================
+    // 9. Full-Song Overview Sheet Rendering
     // =========================================================================
     function buildFullSongSheet() {
       const song = SONGS.find(s => s.id === state.songId);
       const container = document.getElementById('fullSongSheet');
-      const lyrics = state.userLyrics[state.songId] || [];
+      const lyricsMap = state.userLyrics[state.songId] || {};
       container.innerHTML = '';
 
       let globalCounter = 0;
@@ -885,7 +1085,7 @@
         sec.chords.forEach((chordKey) => {
           const idx = globalCounter++;
           const chord = CHORDS[chordKey];
-          const lyricText = (lyrics[idx] || '').trim();
+          const lyricText = (lyricsMap[String(idx)] || '').trim();
 
           const card = document.createElement('button');
           card.type = 'button';
@@ -895,13 +1095,14 @@
           const numSpan = `<span class="absolute top-1.5 left-2 text-[9px] font-semibold text-slate-500">${String(idx + 1).padStart(2, '0')}</span>`;
           const checkSpan = `<span class="done-badge hidden absolute top-1.5 right-2 text-[10px] font-bold text-emerald-400">✓</span>`;
           const lyricHtml = lyricText
-            ? `<div class="text-[11px] font-medium text-amber-200/90 truncate w-full px-1 mb-0.5">${escapeHtml(lyricText)}</div>`
+            ? `<div class="text-[11px] font-semibold text-amber-200 truncate w-full px-1 mb-0.5 mt-1">${escapeHtml(lyricText)}</div>`
             : '';
           const chordHtml = `<div class="text-lg sm:text-xl font-extrabold text-white tracking-tight leading-tight">${chord.label}</div>`;
           const notesHtml = `<div class="text-[10px] text-slate-400 mt-0.5">${chord.notes.map(midiLabel).join(' ')}</div>`;
 
           card.innerHTML = numSpan + checkSpan + lyricHtml + chordHtml + notesHtml;
-          card.addEventListener('click', () => jumpToBar(idx));
+          // Click card -> Jump AND immediately play that chord sound!
+          card.addEventListener('click', () => jumpToBar(idx, true));
           grid.appendChild(card);
         });
 
@@ -938,7 +1139,7 @@
         btn.className = active
           ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/50 transition'
           : 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900/70 text-slate-400 border border-slate-800 hover:text-slate-200 transition';
-        btn.addEventListener('click', () => jumpToBar(firstBarIdx));
+        btn.addEventListener('click', () => jumpToBar(firstBarIdx, true));
         container.appendChild(btn);
       });
     }
@@ -979,14 +1180,16 @@
 
       const activePCs = new Set([...state.activeMidiNotes].map(m => m % 12));
 
-      chord.notes.forEach((m) => {
+      chord.notes.forEach((m, idx) => {
         const pc = m % 12;
         const isMatched = state.latchedNotes.has(pc) || activePCs.has(pc);
+        const fingerNum = chord.fingers ? chord.fingers[idx] : '';
+        const fingerSuffix = state.showFingers && fingerNum ? `(${fingerNum})` : '';
         const pill = document.createElement('span');
         pill.className = isMatched
           ? 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-400 text-slate-950 shadow-[0_0_8px_rgba(52,211,153,0.6)] transition'
           : 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40 transition';
-        pill.textContent = midiLabel(m);
+        pill.textContent = `${midiLabel(m)}${fingerSuffix}`;
         container.appendChild(pill);
       });
     }
@@ -1005,13 +1208,18 @@
     function renderKeyboardHighlights() {
       const cur = state.flatBars[state.currentIndex];
       const chord = CHORDS[cur.chordKey];
-      const targetSet = new Set(chord.notes);
+      const noteToFinger = new Map();
+      chord.notes.forEach((m, idx) => {
+        noteToFinger.set(m, chord.fingers ? chord.fingers[idx] : '');
+      });
       const activePCs = new Set([...state.activeMidiNotes].map(m => m % 12));
+
+      document.getElementById('piano').classList.toggle('show-fingers', state.showFingers);
 
       document.querySelectorAll('#piano [data-midi]').forEach((el) => {
         const m = Number(el.dataset.midi);
         const pc = m % 12;
-        const isTarget = targetSet.has(m);
+        const isTarget = noteToFinger.has(m);
         const isRoot = m === chord.root;
         const isPressed = state.activeMidiNotes.has(m);
         const isHit = isTarget && (state.latchedNotes.has(pc) || activePCs.has(pc));
@@ -1020,11 +1228,16 @@
         el.classList.toggle('is-root', isRoot);
         el.classList.toggle('pressed', isPressed);
         el.classList.toggle('hit', isHit);
+
+        const fBadge = el.querySelector('.finger-badge');
+        if (fBadge) {
+          fBadge.textContent = isTarget ? String(noteToFinger.get(m)) : '';
+        }
       });
     }
 
     // =========================================================================
-    // 9. Web MIDI API Support
+    // 10. Web MIDI API Support
     // =========================================================================
     function initMIDI(showFeedback = false) {
       const dot = document.getElementById('midiDot');
@@ -1074,11 +1287,11 @@
       t.textContent = msg;
       t.classList.remove('opacity-0');
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.add('opacity-0'), 2400);
+      t._timer = setTimeout(() => t.classList.add('opacity-0'), 2500);
     }
 
     // =========================================================================
-    // 10. Event Wiring & Init
+    // 11. Event Wiring & Init
     // =========================================================================
     function initEvents() {
       const songSelect = document.getElementById('songSelect');
@@ -1122,6 +1335,18 @@
         playChordSound(bar.chordKey, true);
       });
 
+      // Finger Hint Toggle
+      const fingerBtn = document.getElementById('fingerHintBtn');
+      fingerBtn.addEventListener('click', () => {
+        state.showFingers = !state.showFingers;
+        fingerBtn.textContent = state.showFingers ? '👆 指法：開' : '👆 指法：關';
+        fingerBtn.className = state.showFingers
+          ? 'px-2.5 py-1 rounded-xl text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/50 transition'
+          : 'px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition';
+        renderKeyboardHighlights();
+        renderCurrentChordPills();
+      });
+
       const loopBtn = document.getElementById('loopSectionBtn');
       loopBtn.addEventListener('click', () => {
         state.loopSection = !state.loopSection;
@@ -1134,7 +1359,7 @@
       document.getElementById('resetBtn').addEventListener('click', () => {
         stopAutoPlay();
         state.completedBars.clear();
-        jumpToBar(0);
+        jumpToBar(0, false);
       });
 
       document.getElementById('bpmSlider').addEventListener('input', (e) => {
@@ -1150,11 +1375,11 @@
 
       document.getElementById('midiBtn').addEventListener('click', () => initMIDI(true));
 
-      // Lyrics Modal
+      // Lyrics Modal & Template / Export / File Input
       const modal = document.getElementById('lyricsModal');
       const input = document.getElementById('lyricsInput');
       const openModal = () => {
-        input.value = (state.userLyrics[state.songId] || []).join('\n');
+        input.value = generateLyricsText(true);
         modal.classList.remove('hidden');
         modal.classList.add('flex');
       };
@@ -1166,17 +1391,70 @@
       document.getElementById('lyricsBtn').addEventListener('click', openModal);
       document.getElementById('closeLyricsBtn').addEventListener('click', closeModal);
       document.getElementById('cancelLyricsBtn').addEventListener('click', closeModal);
-      document.getElementById('clearLyricsBtn').addEventListener('click', () => { input.value = ''; });
-      document.getElementById('saveLyricsBtn').addEventListener('click', () => {
-        const lines = input.value.split('\n');
-        state.userLyrics[state.songId] = lines.every(l => !l.trim()) ? [] : lines;
-        try {
-          localStorage.setItem('chordplay_lyrics_v2', JSON.stringify(state.userLyrics));
-        } catch (e) {}
+      document.getElementById('clearLyricsBtn').addEventListener('click', () => {
+        state.userLyrics[state.songId] = {};
+        persistLyrics();
+        input.value = generateLyricsText(false);
         buildFullSongSheet();
-        renderAll(true);
+        renderAll(false);
+        showToast('已清空呢首歌嘅歌詞');
+      });
+      document.getElementById('saveLyricsBtn').addEventListener('click', () => {
+        applyImportedLyricsText(input.value, '歌詞');
         closeModal();
-        showToast('已套用自訂歌詞到全曲譜面');
+      });
+
+      document.getElementById('downloadTemplateBtn').addEventListener('click', () => {
+        downloadTextFile(`${state.songId}_lyrics_template.txt`, generateLyricsText(false));
+        showToast('已下載對位 .txt 模板');
+      });
+
+      document.getElementById('exportLyricsBtn').addEventListener('click', () => {
+        downloadTextFile(`${state.songId}_lyrics_backup.txt`, generateLyricsText(true));
+        showToast('已匯出歌詞備份 .txt');
+      });
+
+      document.getElementById('lyricsFileInput').addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleTxtFile(e.target.files[0]);
+          e.target.value = '';
+        }
+      });
+
+      // Global Window Drag-and-Drop for .txt files
+      const dropOverlay = document.getElementById('dropOverlay');
+      let dragDepth = 0;
+
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragDepth++;
+        dropOverlay.classList.remove('hidden');
+        dropOverlay.classList.add('flex');
+      });
+
+      window.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+
+      window.addEventListener('dragleave', (e) => {
+        e.preventDefault();
+        dragDepth--;
+        if (dragDepth <= 0) {
+          dragDepth = 0;
+          dropOverlay.classList.add('hidden');
+          dropOverlay.classList.remove('flex');
+        }
+      });
+
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        dropOverlay.classList.add('hidden');
+        dropOverlay.classList.remove('flex');
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) {
+          handleTxtFile(files[0]);
+        }
       });
 
       // Keyboard Shortcuts
