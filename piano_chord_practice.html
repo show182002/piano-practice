@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChordPlay — 極簡鋼琴和弦彈唱練習</title>
+  <title>ChordPlay — 全曲一覽極簡鋼琴彈唱</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,29 +12,92 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", sans-serif;
-      background: radial-gradient(circle at 50% 0%, #1e2436 0%, #0f121b 65%);
+      background: radial-gradient(circle at 50% 0%, #1d2334 0%, #0d1018 70%);
       color: #f8fafc;
-      min-height: 100vh;
-      overflow-x: hidden;
+      height: 100vh;
+      max-height: 100vh;
+      overflow: hidden;
       user-select: none;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        height: auto;
+        max-height: none;
+        overflow-y: auto;
+      }
+    }
+
+    /* Full-Song Sheet Scroll Area */
+    .song-sheet-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+    }
+    .song-sheet-scroll::-webkit-scrollbar { width: 6px; }
+    .song-sheet-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+    }
+
+    /* Individual Bar Card in Full-Song Grid */
+    .bar-card {
+      position: relative;
+      border-radius: 14px;
+      padding: 10px 10px 8px 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(51, 65, 85, 0.7);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 74px;
+    }
+
+    .bar-card:hover {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(30, 41, 59, 0.85);
+    }
+
+    .bar-card.completed {
+      background: rgba(6, 78, 59, 0.24);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .bar-card.active {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.22) 0%, rgba(30, 41, 59, 0.96) 100%);
+      border: 2px solid #fbbf24;
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.28);
+      transform: translateY(-2px) scale(1.02);
+      z-index: 2;
+    }
+
+    .bar-card.flash-ok {
+      animation: barPop 0.32s ease;
+    }
+    @keyframes barPop {
+      0% { transform: scale(1.02); }
+      50% { transform: scale(1.07); box-shadow: 0 0 28px rgba(16, 185, 129, 0.65); border-color: #34d399; }
+      100% { transform: scale(1.02); }
     }
 
     /* Piano Keyboard Styling */
     .piano-wrapper {
       position: relative;
       width: 100%;
-      max-width: 980px;
+      max-width: 1000px;
       margin: 0 auto;
-      height: 210px;
+      height: 175px;
       display: flex;
-      background: #0b0d14;
-      padding: 10px 10px 14px 10px;
-      border-radius: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.08);
+      background: #090b12;
+      padding: 8px 8px 12px 8px;
+      border-radius: 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.08);
     }
 
     @media (max-width: 640px) {
-      .piano-wrapper { height: 165px; padding: 6px 6px 10px 6px; }
+      .piano-wrapper { height: 145px; padding: 5px 5px 8px 5px; }
     }
 
     .white-keys-layer {
@@ -50,15 +113,15 @@
       flex: 1;
       height: 100%;
       background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 88%, #e2e8f0 100%);
-      border-radius: 0 0 10px 10px;
+      border-radius: 0 0 9px 9px;
       position: relative;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       align-items: center;
-      padding-bottom: 10px;
+      padding-bottom: 8px;
       cursor: pointer;
-      transition: transform 0.06s ease, background 0.12s ease, box-shadow 0.12s ease;
+      transition: transform 0.05s ease, background 0.1s ease, box-shadow 0.1s ease;
       box-shadow: 0 4px 0 #cbd5e1;
       border: 1px solid rgba(15, 23, 42, 0.12);
     }
@@ -70,13 +133,13 @@
 
     .white-key.target {
       background: linear-gradient(180deg, #fef3c7 0%, #fcd34d 55%, #f59e0b 100%);
-      box-shadow: 0 4px 0 #b45309, 0 0 22px rgba(245, 158, 11, 0.45);
+      box-shadow: 0 4px 0 #b45309, 0 0 20px rgba(245, 158, 11, 0.45);
       border-color: #d97706;
     }
 
     .white-key.hit, .white-key.target.pressed {
       background: linear-gradient(180deg, #d1fae5 0%, #34d399 55%, #10b981 100%);
-      box-shadow: 0 2px 0 #047857, 0 0 26px rgba(16, 185, 129, 0.65);
+      box-shadow: 0 2px 0 #047857, 0 0 24px rgba(16, 185, 129, 0.65);
       border-color: #059669;
       transform: translateY(2px);
     }
@@ -88,16 +151,16 @@
 
     .black-keys-layer {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      right: 10px;
-      height: 60%;
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      height: 59%;
       pointer-events: none;
       z-index: 2;
     }
 
     @media (max-width: 640px) {
-      .black-keys-layer { top: 6px; left: 6px; right: 6px; }
+      .black-keys-layer { top: 5px; left: 5px; right: 5px; }
     }
 
     .black-key {
@@ -107,15 +170,15 @@
       width: 4.5%;
       transform: translateX(-50%);
       background: linear-gradient(180deg, #334155 0%, #0f172a 70%, #020617 100%);
-      border-radius: 0 0 8px 8px;
+      border-radius: 0 0 7px 7px;
       pointer-events: auto;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       align-items: center;
-      padding-bottom: 8px;
-      transition: transform 0.06s ease, background 0.12s ease, box-shadow 0.12s ease;
+      padding-bottom: 6px;
+      transition: transform 0.05s ease, background 0.1s ease, box-shadow 0.1s ease;
       box-shadow: 0 5px 10px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255,255,255,0.18);
       border: 1px solid #020617;
     }
@@ -147,30 +210,29 @@
       line-height: 1;
       letter-spacing: -0.02em;
     }
-
     .white-key .key-note-label { color: #64748b; }
     .white-key.target .key-note-label,
     .white-key.hit .key-note-label { color: #0f172a; font-size: 12px; font-weight: 800; }
 
-    .black-key .key-note-label { color: #94a3b8; font-size: 10px; }
+    .black-key .key-note-label { color: #94a3b8; font-size: 9.5px; }
     .black-key.target .key-note-label,
     .black-key.hit .key-note-label { color: #ffffff; font-weight: 800; }
 
     .key-shortcut {
       font-size: 9px;
       font-weight: 600;
-      margin-top: 3px;
-      opacity: 0.55;
+      margin-top: 2px;
+      opacity: 0.5;
       color: #64748b;
     }
-    .black-key .key-shortcut { color: #cbd5e1; opacity: 0.5; }
+    .black-key .key-shortcut { color: #cbd5e1; opacity: 0.45; }
 
     .root-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 999px;
       background: #0f172a;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
       display: none;
     }
     .black-key .root-dot { background: #ffffff; }
@@ -178,177 +240,142 @@
 
     /* Beat Dots */
     .beat-dot {
-      width: 10px;
-      height: 10px;
+      width: 7px;
+      height: 7px;
       border-radius: 999px;
       background: rgba(148, 163, 184, 0.25);
-      transition: transform 0.1s ease, background 0.1s ease, box-shadow 0.1s ease;
+      transition: transform 0.08s ease, background 0.08s ease;
     }
     .beat-dot.active {
-      background: #f59e0b;
+      background: #fbbf24;
       transform: scale(1.35);
-      box-shadow: 0 0 12px rgba(245, 158, 11, 0.75);
+      box-shadow: 0 0 8px rgba(251, 191, 36, 0.85);
     }
 
-    /* Chord Card Glow */
-    .chord-success-flash {
-      animation: successPop 0.35s ease;
-    }
-    @keyframes successPop {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.04); box-shadow: 0 0 36px rgba(16, 185, 129, 0.45); }
-      100% { transform: scale(1); }
-    }
-
-    /* Custom subtle range slider */
-    input[type="range"] {
-      accent-color: #f59e0b;
-    }
+    input[type="range"] { accent-color: #f59e0b; }
   </style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body class="flex flex-col">
 
   <!-- Top Minimal Bar -->
-  <header class="w-full max-w-5xl mx-auto px-4 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400 font-extrabold text-lg">
+  <header class="w-full max-w-5xl mx-auto px-4 pt-3 pb-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center text-amber-400 font-extrabold text-base">
         ♪
       </div>
       <div>
-        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">ChordPlay 極簡彈唱</h1>
-        <p class="text-[11px] text-slate-400">睇燈按和弦 · 唔趕拍子 · 支援 MIDI</p>
+        <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">ChordPlay 全曲一覽</h1>
+        <p id="songMetaSub" class="text-[11px] text-slate-400">原調 Ab 大調 · 62 BPM · 點任何一格即可跳轉</p>
       </div>
     </div>
 
-    <div class="flex items-center gap-2 flex-wrap">
-      <!-- Song Selector -->
+    <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
       <select id="songSelect" aria-label="選擇歌曲"
-        class="bg-slate-800/90 hover:bg-slate-800 text-slate-100 text-xs sm:text-sm font-medium rounded-xl px-3 py-2 border border-slate-700/80 focus:outline-none focus:ring-2 focus:ring-amber-400/50 cursor-pointer">
+        class="bg-slate-800/90 hover:bg-slate-800 text-slate-100 text-xs font-medium rounded-xl px-2.5 py-1.5 border border-slate-700/80 focus:outline-none focus:ring-2 focus:ring-amber-400/50 cursor-pointer">
       </select>
 
-      <!-- MIDI Status -->
       <button id="midiBtn" type="button" title="點擊重新掃描 MIDI 鍵盤"
-        class="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700/80 text-slate-300 hover:text-white hover:border-slate-600 transition">
+        class="flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-slate-300 hover:text-white hover:border-slate-600 transition">
         <span id="midiDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
         <span id="midiLabel">鍵盤／滑鼠</span>
       </button>
 
-      <!-- Lyrics Modal Button -->
       <button id="lyricsBtn" type="button"
-        class="text-xs font-medium px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700/80 text-slate-300 hover:text-white hover:border-amber-400/50 transition">
+        class="text-xs font-medium px-2.5 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-slate-300 hover:text-white hover:border-amber-400/50 transition">
         貼歌詞
       </button>
 
-      <!-- Mute Toggle -->
       <button id="muteBtn" type="button" aria-label="開關聲音"
-        class="text-xs font-medium px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700/80 text-slate-200 hover:border-slate-600 transition">
+        class="text-xs font-medium px-2.5 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/80 text-slate-200 hover:border-slate-600 transition">
         🔊 有聲
       </button>
     </div>
   </header>
 
-  <!-- Main Practice Stage -->
-  <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-3 flex flex-col justify-between gap-4">
+  <!-- Main Area: Full-Song Overview Sheet (Scrollable) -->
+  <main class="flex-1 min-h-0 w-full max-w-5xl mx-auto px-4 flex flex-col gap-2.5 pb-2">
 
-    <!-- Section Tabs (Quick Jump) -->
-    <div id="sectionTabs" class="flex items-center justify-center gap-1.5 flex-wrap"></div>
-
-    <!-- Center Chord Focus Carousel -->
-    <section class="flex flex-col items-center justify-center my-auto py-1">
-      <!-- User Lyric Line (if pasted) -->
-      <div id="lyricDisplay" class="min-h-[28px] mb-2 text-center text-base sm:text-lg font-medium text-amber-200/95 tracking-wide px-4">
-        <span class="text-slate-500 text-xs">（可按右上角「貼歌詞」自行填入歌詞對位）</span>
-      </div>
-
-      <!-- Prev / Current / Next Cards -->
-      <div class="w-full max-w-2xl grid grid-cols-12 items-center gap-2 sm:gap-4">
-        <!-- Prev Chord -->
-        <button id="prevCard" type="button"
-          class="col-span-3 h-28 sm:h-32 rounded-2xl bg-slate-900/60 border border-slate-800/90 flex flex-col items-center justify-center opacity-50 hover:opacity-80 transition cursor-pointer">
-          <span class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">上一個</span>
-          <span id="prevChordName" class="text-xl sm:text-2xl font-bold text-slate-400">—</span>
-        </button>
-
-        <!-- Current Active Chord -->
-        <div id="currentCard"
-          class="col-span-6 h-36 sm:h-44 rounded-3xl bg-gradient-to-b from-slate-800/95 to-slate-900/95 border-2 border-amber-400/60 shadow-[0_0_40px_rgba(245,158,11,0.16)] flex flex-col items-center justify-center relative px-3 transition-all">
-          <span id="currentSectionBadge" class="text-[11px] font-semibold text-amber-400/90 tracking-wider uppercase mb-1">主歌 1</span>
-          <div id="currentChordName" class="text-5xl sm:text-6xl font-extrabold tracking-tight text-white leading-none">G</div>
-
-          <!-- Target Note Pills -->
-          <div id="chordNotesPills" class="flex items-center justify-center gap-1.5 mt-3"></div>
-
-          <!-- 4-Beat Pulse Dots -->
-          <div id="beatDots" class="flex items-center gap-2.5 mt-3">
-            <span class="beat-dot"></span>
-            <span class="beat-dot"></span>
-            <span class="beat-dot"></span>
-            <span class="beat-dot"></span>
-          </div>
+    <!-- Progress Header + Quick Section Jump -->
+    <div class="flex items-center justify-between gap-2 flex-wrap shrink-0">
+      <div id="sectionTabs" class="flex items-center gap-1.5 flex-wrap"></div>
+      <div class="flex items-center gap-2 text-xs text-slate-400">
+        <span id="progressText" class="font-semibold text-amber-300">第 1 / 38 格</span>
+        <div class="w-24 sm:w-32 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+          <div id="progressFill" class="h-full bg-amber-400 transition-all duration-200" style="width: 3%"></div>
         </div>
-
-        <!-- Next Chord -->
-        <button id="nextCard" type="button"
-          class="col-span-3 h-28 sm:h-32 rounded-2xl bg-slate-900/75 border border-slate-700/70 flex flex-col items-center justify-center hover:border-amber-400/40 transition cursor-pointer">
-          <span class="text-[10px] uppercase tracking-wider text-slate-400 mb-1">下一個</span>
-          <span id="nextChordName" class="text-xl sm:text-2xl font-bold text-slate-200">Bm7</span>
-        </button>
       </div>
+    </div>
 
-      <!-- Mini Progress Bar of Current Section -->
-      <div id="barTimeline" class="w-full max-w-2xl mt-3 flex items-center justify-center gap-1.5 flex-wrap"></div>
+    <!-- Full-Song Chord Sheet Container -->
+    <section id="fullSongSheet"
+      class="song-sheet-scroll flex-1 min-h-0 overflow-y-auto rounded-2xl bg-slate-950/60 border border-slate-800/90 p-3 sm:p-4 space-y-4">
+      <!-- Dynamically populated with ALL sections and ALL chord bars -->
     </section>
 
-    <!-- Single Clean Control Strip -->
-    <section class="w-full max-w-3xl mx-auto bg-slate-900/80 border border-slate-800 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
-      <!-- Mode Toggle -->
-      <div class="flex items-center bg-slate-950/90 p-1 rounded-xl border border-slate-800">
-        <button id="modeWaitBtn" type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-500 text-slate-950 shadow">
-          等我按啱
-        </button>
-        <button id="modeAutoBtn" type="button"
-          class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
-          跟拍自動
-        </button>
+    <!-- Compact Control + Active Chord Status Strip -->
+    <section class="w-full max-w-[1000px] mx-auto bg-slate-900/90 border border-slate-800 rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+      <!-- Left: Current Chord & Live Note Pills -->
+      <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] text-slate-400">而家</span>
+          <span id="currentChordBadge" class="text-lg sm:text-xl font-extrabold text-amber-400 min-w-[42px]">Ab</span>
+        </div>
+        <div id="chordNotesPills" class="flex items-center gap-1"></div>
+        <div id="beatDots" class="hidden sm:flex items-center gap-1.5 ml-1 pl-2 border-l border-slate-800">
+          <span class="beat-dot"></span>
+          <span class="beat-dot"></span>
+          <span class="beat-dot"></span>
+          <span class="beat-dot"></span>
+        </div>
       </div>
 
-      <!-- Playback & Hear Controls -->
-      <div class="flex items-center gap-2">
+      <!-- Center: Mode & Playback -->
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <div class="flex items-center bg-slate-950/90 p-0.5 rounded-xl border border-slate-800">
+          <button id="modeWaitBtn" type="button"
+            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-amber-500 text-slate-950 shadow">
+            等我按啱
+          </button>
+          <button id="modeAutoBtn" type="button"
+            class="px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
+            跟拍自動
+          </button>
+        </div>
+
         <button id="playPauseBtn" type="button"
-          class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow hidden">
-          ▶ 開始跟拍
+          class="px-3 py-1 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow hidden">
+          ▶ 開始
         </button>
         <button id="hearChordBtn" type="button"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
-          👂 試聽呢個和弦
+          class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition">
+          👂 試聽
         </button>
         <button id="loopSectionBtn" type="button"
-          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
-          🔁 單段循環：關
+          class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+          🔁 單段：關
         </button>
         <button id="resetBtn" type="button"
-          class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" title="返回開頭">
+          class="px-2 py-1 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" title="返回開頭">
           ↺
         </button>
       </div>
 
-      <!-- BPM Control (Always accessible, especially for Auto Mode) -->
-      <div class="flex items-center gap-2">
-        <span class="text-[11px] font-semibold text-slate-400 whitespace-nowrap">速度 <strong id="bpmVal" class="text-amber-400">68</strong></span>
-        <input id="bpmSlider" type="range" min="40" max="100" step="2" value="68" class="w-20 sm:w-24 cursor-pointer" />
+      <!-- Right: BPM -->
+      <div class="flex items-center gap-1.5">
+        <span class="text-[11px] font-semibold text-slate-400">速度 <strong id="bpmVal" class="text-amber-400">62</strong></span>
+        <input id="bpmSlider" type="range" min="40" max="100" step="2" value="62" class="w-16 sm:w-20 cursor-pointer" />
       </div>
     </section>
 
     <!-- Bottom Interactive 2-Octave Piano (C3 - B4) -->
-    <section class="w-full pb-3">
-      <div class="flex items-center justify-between max-w-[980px] mx-auto mb-1.5 px-1">
-        <p id="hintText" class="text-xs text-slate-400">
-          <span class="inline-block w-2.5 h-2.5 rounded-sm bg-amber-400 align-middle mr-1"></span>黃燈＝要按嘅鍵（黑點係根音）
-          <span class="mx-2 text-slate-600">|</span>
-          用滑鼠逐粒點、電腦鍵盤、或插 MIDI 鍵盤都得
+    <section class="w-full shrink-0 pb-1">
+      <div class="flex items-center justify-between max-w-[1000px] mx-auto mb-1 px-1">
+        <p class="text-[11px] text-slate-400">
+          <span class="inline-block w-2 h-2 rounded-sm bg-amber-400 align-middle mr-1"></span>黃燈＝要按嘅鍵（圓點係根音）
+          <span class="mx-1.5 text-slate-600">|</span>
+          <span class="inline-block w-2 h-2 rounded-sm bg-emerald-400 align-middle mr-1"></span>綠燈＝已按啱
         </p>
-        <span class="text-[11px] text-slate-500 hidden sm:inline">← / → 切換和弦 · 空白鍵 試聽／播放</span>
+        <span class="text-[11px] text-slate-500 hidden sm:inline">← / → 跳格 · 空白鍵 試聽／播放</span>
       </div>
 
       <div id="piano" class="piano-wrapper">
@@ -361,14 +388,14 @@
   <!-- Lyrics Paste Modal (Zero copyrighted lyrics preloaded) -->
   <div id="lyricsModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-lg p-5 shadow-2xl">
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="text-base font-bold text-white">自訂填詞盒（唔會預載版權歌詞）</h2>
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="text-base font-bold text-white">自訂填詞盒（唔預載版權歌詞）</h2>
         <button id="closeLyricsBtn" type="button" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
       </div>
       <p class="text-xs text-slate-400 mb-3">
-        每一行對應一個和弦小節，貼完即刻會顯示喺大字和弦上方，方便一邊睇住彈唱（只儲喺你瀏覽器本地）。
+        每一行對應全曲譜面入面嘅一格和弦（由第 1 格起），貼入之後會直接顯示喺每一格和弦上面，只儲存喺你瀏覽器本地。
       </p>
-      <textarea id="lyricsInput" rows="8" placeholder="第 1 格和弦對應嘅歌詞&#10;第 2 格和弦對應嘅歌詞&#10;第 3 格和弦對應嘅歌詞..."
+      <textarea id="lyricsInput" rows="9" placeholder="第 1 格歌詞（如係前奏可留空一行）&#10;第 2 格歌詞&#10;第 3 格歌詞..."
         class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-amber-400/50 resize-y"></textarea>
       <div class="flex items-center justify-between mt-4">
         <button id="clearLyricsBtn" type="button" class="text-xs text-rose-400 hover:text-rose-300 font-medium">清空歌詞</button>
@@ -387,11 +414,10 @@
     // =========================================================================
     // 1. Music Data: 2-Octave Keyboard (C3=48 to B4=71) & Chord Library
     // =========================================================================
-    const NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+    const NOTE_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
     const KEYBOARD_START_MIDI = 48; // C3
     const KEYBOARD_END_MIDI = 71;   // B4
 
-    // Computer keyboard shortcut mapping (C3 to E4)
     const PC_KEY_MAP = {
       'a': 48, 'w': 49, 's': 50, 'e': 51, 'd': 52, 'f': 53, 't': 54,
       'g': 55, 'y': 56, 'h': 57, 'u': 58, 'j': 59,
@@ -400,25 +426,71 @@
     const MIDI_TO_PC_LABEL = {};
     Object.entries(PC_KEY_MAP).forEach(([k, m]) => { MIDI_TO_PC_LABEL[m] = k.toUpperCase(); });
 
-    // Ergonomic beginner piano chord voicings within C3 (48) - B4 (71)
+    // Ergonomic close-position piano chord voicings within C3 (48) - B4 (71)
     const CHORDS = {
-      'G':    { label: 'G',    notes: [55, 59, 62],     root: 55 }, // G3, B3, D4
-      'Bm7':  { label: 'Bm7',  notes: [59, 62, 66, 69], root: 59 }, // B3, D4, F#4, A4
-      'C':    { label: 'C',    notes: [60, 64, 67],     root: 60 }, // C4, E4, G4
-      'Cm':   { label: 'Cm',   notes: [60, 63, 67],     root: 60 }, // C4, Eb4, G4
-      'Em':   { label: 'Em',   notes: [52, 55, 59],     root: 52 }, // E3, G3, B3
-      'Am':   { label: 'Am',   notes: [57, 60, 64],     root: 57 }, // A3, C4, E4
-      'D7':   { label: 'D7',   notes: [50, 54, 57, 60], root: 50 }, // D3, F#3, A3, C4
-      'F':    { label: 'F',    notes: [53, 57, 60],     root: 53 }, // F3, A3, C4
-      'Dm':   { label: 'Dm',   notes: [50, 53, 57],     root: 50 }, // D3, F3, A3
-      'G7':   { label: 'G7',   notes: [55, 59, 62, 65], root: 55 }, // G3, B3, D4, F4
+      // Ab Major (明年今日 原調)
+      'Ab':    { label: 'Ab',    notes: [56, 60, 63],     root: 56 }, // Ab3, C4, Eb4
+      'Eb/G':  { label: 'Eb/G',  notes: [55, 58, 63],     root: 55 }, // G3, Bb3, Eb4
+      'Eb':    { label: 'Eb',    notes: [51, 55, 58],     root: 51 }, // Eb3, G3, Bb3
+      'Eb/Bb': { label: 'Eb/Bb', notes: [58, 63, 67],     root: 58 }, // Bb3, Eb4, G4
+      'Fm':    { label: 'Fm',    notes: [53, 56, 60],     root: 53 }, // F3, Ab3, C4
+      'Db':    { label: 'Db',    notes: [56, 61, 65],     root: 61 }, // Ab3, Db4, F4
+      'Dbm':   { label: 'Dbm',   notes: [56, 61, 64],     root: 61 }, // Ab3, Db4, E4
+      'Bbm7':  { label: 'Bbm7',  notes: [58, 61, 65, 68], root: 58 }, // Bb3, Db4, F4, Ab4
+      'Gb':    { label: 'Gb',    notes: [54, 58, 61],     root: 54 }, // Gb3, Bb3, Db4
+      'C7':    { label: 'C7',    notes: [48, 52, 55, 58], root: 48 }, // C3, E3, G3, Bb3
+
+      // C Major (好久不見 原調) & G Major (然後怎樣)
+      'C':     { label: 'C',     notes: [60, 64, 67],     root: 60 },
+      'G':     { label: 'G',     notes: [55, 59, 62],     root: 55 },
+      'G/B':   { label: 'G/B',   notes: [59, 62, 67],     root: 59 },
+      'Am':    { label: 'Am',    notes: [57, 60, 64],     root: 57 },
+      'Am7':   { label: 'Am7',   notes: [57, 60, 64, 67], root: 57 },
+      'Em':    { label: 'Em',    notes: [52, 55, 59],     root: 52 },
+      'F':     { label: 'F',     notes: [53, 57, 60],     root: 53 },
+      'Fmaj7': { label: 'Fmaj7', notes: [53, 57, 60, 64], root: 53 },
+      'Dm':    { label: 'Dm',    notes: [50, 53, 57],     root: 50 },
+      'A7':    { label: 'A7',    notes: [57, 61, 64, 67], root: 57 },
+      'Bm7':   { label: 'Bm7',   notes: [59, 62, 66, 69], root: 59 },
+      'Cm':    { label: 'Cm',    notes: [60, 63, 67],     root: 60 },
+      'D7':    { label: 'D7',    notes: [50, 54, 57, 60], root: 50 },
     };
 
-    // Songs (pure chord structures — ZERO copyrighted lyrics preloaded)
+    // Songs (Full-song chord structures — ZERO copyrighted lyrics preloaded)
     const SONGS = [
+      {
+        id: 'ming_nin_gam_yat_ab',
+        title: '《明年今日》原調 Ab 大調（62 BPM）',
+        keyLabel: '原調 Ab 大調',
+        defaultBpm: 62,
+        sections: [
+          { name: '前奏 Intro', chords: ['Ab', 'Eb/G', 'Fm', 'Eb/Bb', 'Fm'] },
+          { name: '主歌 A1', chords: ['Ab', 'Eb/G', 'Fm', 'Eb/Bb', 'Fm', 'Db', 'Eb', 'Fm'] },
+          { name: '主歌 A2', chords: ['Ab', 'Eb/G', 'Fm', 'Eb/Bb', 'Fm', 'Db', 'Eb', 'Ab'] },
+          { name: '導歌 Pre-Chorus', chords: ['Fm', 'Eb', 'Db', 'Ab', 'Bbm7', 'Gb', 'C7', 'Eb'] },
+          { name: '副歌 Chorus 1', chords: ['Ab', 'Eb/G', 'Fm', 'Db', 'Dbm', 'C7', 'Fm', 'Db', 'Eb'] },
+          { name: '副歌 Chorus 2', chords: ['Ab', 'Eb/G', 'Fm', 'Db', 'Dbm', 'C7', 'Fm', 'Db', 'Eb', 'Ab'] },
+          { name: '尾奏 Outro', chords: ['Ab', 'Eb/G', 'Fm', 'Eb/Bb', 'Fm', 'Db', 'Eb', 'Ab'] }
+        ]
+      },
+      {
+        id: 'hou_gau_bat_gin_c',
+        title: '《好久不見》原調 C 大調（68 BPM）',
+        keyLabel: '原調 C 大調',
+        defaultBpm: 68,
+        sections: [
+          { name: '前奏 Intro', chords: ['C', 'Am7', 'Fmaj7', 'G'] },
+          { name: '主歌 A1', chords: ['C', 'Am7', 'F', 'G', 'C', 'Am7', 'F', 'G'] },
+          { name: '主歌 A2', chords: ['C', 'Am7', 'F', 'G', 'C', 'Am7', 'F', 'G'] },
+          { name: '副歌 Chorus 1', chords: ['C', 'G/B', 'Am7', 'F', 'G', 'F', 'Em', 'A7', 'Dm', 'G'] },
+          { name: '副歌 Chorus 2', chords: ['C', 'G/B', 'Am7', 'F', 'G', 'F', 'Em', 'A7', 'Dm', 'G', 'C'] },
+          { name: '尾奏 Outro', chords: ['Fmaj7', 'G', 'C'] }
+        ]
+      },
       {
         id: 'ran_hou_zen_yang_g',
         title: '《然後怎樣》G 調新手版（68 BPM）',
+        keyLabel: 'G 調新手版',
         defaultBpm: 68,
         sections: [
           { name: '主歌 1', chords: ['G', 'Bm7', 'G', 'Bm7', 'C', 'Cm', 'G', 'G'] },
@@ -426,15 +498,6 @@
           { name: '副歌 1', chords: ['Em', 'Bm7', 'Em', 'Bm7', 'C', 'Cm', 'G', 'Am', 'D7'] },
           { name: '副歌 2', chords: ['Em', 'Bm7', 'Em', 'Bm7', 'C', 'Cm', 'G', 'Am', 'D7'] },
           { name: '尾段',   chords: ['G', 'Bm7', 'G', 'Bm7', 'C', 'Cm', 'G'] }
-        ]
-      },
-      {
-        id: 'pop_1645_c',
-        title: '熱身：萬用流行 1-6-4-5（C 大調）',
-        defaultBpm: 72,
-        sections: [
-          { name: '基本循環', chords: ['C', 'Am', 'F', 'G', 'C', 'Am', 'F', 'G'] },
-          { name: '進階轉折', chords: ['C', 'Em', 'Am', 'F', 'Dm', 'G7', 'C'] }
         ]
       }
     ];
@@ -444,47 +507,45 @@
     // =========================================================================
     let state = {
       songId: SONGS[0].id,
-      flatBars: [],         // [{ sectionIdx, sectionName, chordKey, globalIdx }]
+      flatBars: [],
+      completedBars: new Set(),
       currentIndex: 0,
       mode: 'wait',         // 'wait' | 'auto'
       isPlaying: false,
       loopSection: false,
-      bpm: 68,
-      currentBeat: 0,       // 0..3
+      bpm: 62,
+      currentBeat: 0,
       muted: false,
-      activeMidiNotes: new Set(),  // physical keys currently held
-      latchedNotes: new Set(),     // pitch-classes (0..11) matched in Wait Mode (helps mouse/touch users!)
+      activeMidiNotes: new Set(),
+      latchedNotes: new Set(),
       advancingLock: false,
-      userLyrics: {}        // { songId: [line0, line1, ...] }
+      userLyrics: {}
     };
 
     let autoTimer = null;
     let audioCtx = null;
 
-    // Load saved lyrics safely
     try {
-      const saved = localStorage.getItem('chordplay_lyrics_v1');
+      const saved = localStorage.getItem('chordplay_lyrics_v2');
       if (saved) state.userLyrics = JSON.parse(saved);
     } catch (e) {}
 
     // =========================================================================
-    // 3. Warm Web Audio Synthesizer (Electric Piano + Soft Click)
+    // 3. Warm Web Audio Synthesizer
     // =========================================================================
     function ensureAudio() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         if (AudioContextClass) audioCtx = new AudioContextClass();
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     }
 
     function midiToFreq(midi) {
       return 440 * Math.pow(2, (midi - 69) / 12);
     }
 
-    function playNoteSound(midi, duration = 0.9, gainLevel = 0.22) {
+    function playNoteSound(midi, duration = 0.95, gainLevel = 0.21) {
       if (state.muted) return;
       ensureAudio();
       if (!audioCtx) return;
@@ -492,7 +553,6 @@
       const now = audioCtx.currentTime;
       const freq = midiToFreq(midi);
 
-      // Warm electric-piano blend: fundamental triangle + soft 2nd harmonic sine
       const osc1 = audioCtx.createOscillator();
       const osc2 = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -505,11 +565,11 @@
       osc2.frequency.setValueAtTime(freq * 2, now);
 
       const osc2Gain = audioCtx.createGain();
-      osc2Gain.gain.setValueAtTime(0.18, now);
+      osc2Gain.gain.setValueAtTime(0.16, now);
 
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(2200, now);
-      filter.frequency.exponentialRampToValueAtTime(750, now + duration);
+      filter.frequency.setValueAtTime(2100, now);
+      filter.frequency.exponentialRampToValueAtTime(700, now + duration);
 
       gain.gain.setValueAtTime(0.001, now);
       gain.gain.linearRampToValueAtTime(gainLevel, now + 0.015);
@@ -531,7 +591,7 @@
       const chord = CHORDS[chordKey];
       if (!chord) return;
       chord.notes.forEach((m, idx) => {
-        setTimeout(() => playNoteSound(m, 1.3, 0.16), strum ? idx * 35 : 0);
+        setTimeout(() => playNoteSound(m, 1.35, 0.16), strum ? idx * 35 : 0);
       });
     }
 
@@ -543,8 +603,8 @@
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = 'sine';
-      osc.frequency.setValueAtTime(isDownbeat ? 880 : 620, now);
-      gain.gain.setValueAtTime(isDownbeat ? 0.09 : 0.045, now);
+      osc.frequency.setValueAtTime(isDownbeat ? 860 : 600, now);
+      gain.gain.setValueAtTime(isDownbeat ? 0.08 : 0.04, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -573,9 +633,8 @@
       for (let m = KEYBOARD_START_MIDI; m <= KEYBOARD_END_MIDI; m++) {
         if (!isBlackKey(m)) whiteMidis.push(m);
       }
-      const totalWhites = whiteMidis.length; // 14 white keys (C3..B4)
+      const totalWhites = whiteMidis.length;
 
-      // Create white keys
       whiteMidis.forEach((m) => {
         const el = document.createElement('div');
         el.className = 'white-key';
@@ -590,7 +649,6 @@
         whiteLayer.appendChild(el);
       });
 
-      // Create black keys positioned relative to white key boundaries
       let whiteCountSoFar = 0;
       for (let m = KEYBOARD_START_MIDI; m <= KEYBOARD_END_MIDI; m++) {
         if (!isBlackKey(m)) {
@@ -616,7 +674,7 @@
     function attachKeyPointerEvents(el, midi) {
       el.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        handleNoteOn(midi, 'pointer');
+        handleNoteOn(midi);
       });
       el.addEventListener('pointerup', () => handleNoteOff(midi));
       el.addEventListener('pointerleave', () => handleNoteOff(midi));
@@ -625,7 +683,7 @@
     // =========================================================================
     // 5. Core Interaction: Note On / Off & Wait Mode Matching
     // =========================================================================
-    function handleNoteOn(midi, source = 'midi') {
+    function handleNoteOn(midi) {
       if (state.activeMidiNotes.has(midi)) return;
       state.activeMidiNotes.add(midi);
       playNoteSound(midi);
@@ -642,19 +700,18 @@
         renderKeyboardHighlights();
         renderCurrentChordPills();
 
-        // Check if all target pitch classes are matched!
         const allMatched = [...targetPitchClasses].every(pc => state.latchedNotes.has(pc));
         if (allMatched) {
           state.advancingLock = true;
-          const card = document.getElementById('currentCard');
-          card.classList.remove('chord-success-flash');
-          void card.offsetWidth;
-          card.classList.add('chord-success-flash');
-
+          state.completedBars.add(state.currentIndex);
+          const activeCard = document.querySelector(`.bar-card[data-idx="${state.currentIndex}"]`);
+          if (activeCard) {
+            activeCard.classList.add('flash-ok');
+          }
           setTimeout(() => {
             advanceChord(1);
             state.advancingLock = false;
-          }, 360);
+          }, 320);
         }
       } else {
         renderKeyboardHighlights();
@@ -679,6 +736,7 @@
       state.currentIndex = 0;
       state.currentBeat = 0;
       state.latchedNotes.clear();
+      state.completedBars.clear();
       stopAutoPlay();
 
       const bars = [];
@@ -695,9 +753,12 @@
       });
       state.flatBars = bars;
 
+      document.getElementById('songMetaSub').textContent = `${song.keyLabel} · ${song.defaultBpm} BPM · 點任何一格即可跳轉`;
       document.getElementById('bpmSlider').value = String(state.bpm);
       document.getElementById('bpmVal').textContent = String(state.bpm);
-      renderAll();
+
+      buildFullSongSheet();
+      renderAll(true);
     }
 
     function advanceChord(delta) {
@@ -722,7 +783,7 @@
       state.currentIndex = nextIdx;
       state.latchedNotes.clear();
       state.currentBeat = 0;
-      renderAll();
+      renderAll(true);
     }
 
     function jumpToBar(index) {
@@ -730,7 +791,7 @@
       state.currentIndex = index;
       state.latchedNotes.clear();
       state.currentBeat = 0;
-      renderAll();
+      renderAll(true);
     }
 
     // =========================================================================
@@ -747,24 +808,21 @@
         const bar = state.flatBars[state.currentIndex];
         const isDownbeat = state.currentBeat === 0;
         playMetronomeClick(isDownbeat);
-        if (isDownbeat) {
-          playChordSound(bar.chordKey, true);
-        }
+        if (isDownbeat) playChordSound(bar.chordKey, true);
         renderBeatDots();
 
         state.currentBeat++;
+        const beatMs = (60 / state.bpm) * 1000;
         if (state.currentBeat >= 4) {
           state.currentBeat = 0;
-          // Schedule visual advance right before next downbeat
-          const beatMs = (60 / state.bpm) * 1000;
           autoTimer = setTimeout(() => {
             if (!state.isPlaying) return;
+            state.completedBars.add(state.currentIndex);
             advanceChord(1);
             tick();
           }, beatMs);
           return;
         }
-        const beatMs = (60 / state.bpm) * 1000;
         autoTimer = setTimeout(tick, beatMs);
       };
 
@@ -786,26 +844,83 @@
       const btn = document.getElementById('playPauseBtn');
       if (state.mode === 'auto') {
         btn.classList.remove('hidden');
-        btn.textContent = state.isPlaying ? '⏸ 暫停' : '▶ 開始跟拍';
+        btn.textContent = state.isPlaying ? '⏸ 暫停' : '▶ 開始';
         btn.className = state.isPlaying
-          ? 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition shadow'
-          : 'px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow';
+          ? 'px-3 py-1 rounded-xl text-xs font-bold bg-amber-400 hover:bg-amber-300 text-slate-950 transition shadow'
+          : 'px-3 py-1 rounded-xl text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow';
       } else {
         btn.classList.add('hidden');
       }
     }
 
     // =========================================================================
-    // 8. Rendering
+    // 8. Full-Song Overview Sheet Rendering
     // =========================================================================
-    function renderAll() {
+    function buildFullSongSheet() {
+      const song = SONGS.find(s => s.id === state.songId);
+      const container = document.getElementById('fullSongSheet');
+      const lyrics = state.userLyrics[state.songId] || [];
+      container.innerHTML = '';
+
+      let globalCounter = 0;
+      song.sections.forEach((sec, sIdx) => {
+        const secWrap = document.createElement('div');
+        secWrap.className = 'space-y-2';
+        secWrap.dataset.sectionIdx = String(sIdx);
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between';
+        header.innerHTML = `
+          <h2 class="text-xs font-bold tracking-wider uppercase text-slate-400 flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400/70"></span>
+            ${sec.name}
+          </h2>
+          <span class="text-[10px] text-slate-600">${sec.chords.length} 格</span>
+        `;
+        secWrap.appendChild(header);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2';
+
+        sec.chords.forEach((chordKey) => {
+          const idx = globalCounter++;
+          const chord = CHORDS[chordKey];
+          const lyricText = (lyrics[idx] || '').trim();
+
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'bar-card text-center';
+          card.dataset.idx = String(idx);
+
+          const numSpan = `<span class="absolute top-1.5 left-2 text-[9px] font-semibold text-slate-500">${String(idx + 1).padStart(2, '0')}</span>`;
+          const checkSpan = `<span class="done-badge hidden absolute top-1.5 right-2 text-[10px] font-bold text-emerald-400">✓</span>`;
+          const lyricHtml = lyricText
+            ? `<div class="text-[11px] font-medium text-amber-200/90 truncate w-full px-1 mb-0.5">${escapeHtml(lyricText)}</div>`
+            : '';
+          const chordHtml = `<div class="text-lg sm:text-xl font-extrabold text-white tracking-tight leading-tight">${chord.label}</div>`;
+          const notesHtml = `<div class="text-[10px] text-slate-400 mt-0.5">${chord.notes.map(midiLabel).join(' ')}</div>`;
+
+          card.innerHTML = numSpan + checkSpan + lyricHtml + chordHtml + notesHtml;
+          card.addEventListener('click', () => jumpToBar(idx));
+          grid.appendChild(card);
+        });
+
+        secWrap.appendChild(grid);
+        container.appendChild(secWrap);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderAll(scrollActive = false) {
       renderSectionTabs();
-      renderChordCards();
+      renderSheetHighlights(scrollActive);
       renderCurrentChordPills();
-      renderBarTimeline();
       renderBeatDots();
       renderKeyboardHighlights();
-      renderLyricLine();
+      renderProgress();
     }
 
     function renderSectionTabs() {
@@ -821,23 +936,39 @@
         btn.type = 'button';
         btn.textContent = sec.name;
         btn.className = active
-          ? 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/50 transition'
-          : 'px-3 py-1 rounded-full text-xs font-medium bg-slate-900/70 text-slate-400 border border-slate-800 hover:text-slate-200 transition';
+          ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/50 transition'
+          : 'px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-900/70 text-slate-400 border border-slate-800 hover:text-slate-200 transition';
         btn.addEventListener('click', () => jumpToBar(firstBarIdx));
         container.appendChild(btn);
       });
     }
 
-    function renderChordCards() {
-      const total = state.flatBars.length;
-      const cur = state.flatBars[state.currentIndex];
-      const prev = state.flatBars[(state.currentIndex - 1 + total) % total];
-      const next = state.flatBars[(state.currentIndex + 1) % total];
+    function renderSheetHighlights(scrollActive = false) {
+      document.querySelectorAll('#fullSongSheet .bar-card').forEach((card) => {
+        const idx = Number(card.dataset.idx);
+        const isActive = idx === state.currentIndex;
+        const isDone = state.completedBars.has(idx);
 
-      document.getElementById('currentSectionBadge').textContent = `${cur.sectionName} · 第 ${state.currentIndex + 1}/${total} 格`;
-      document.getElementById('currentChordName').textContent = CHORDS[cur.chordKey].label;
-      document.getElementById('prevChordName').textContent = state.currentIndex > 0 ? CHORDS[prev.chordKey].label : '—';
-      document.getElementById('nextChordName').textContent = CHORDS[next.chordKey].label;
+        card.classList.toggle('active', isActive);
+        card.classList.toggle('completed', isDone && !isActive);
+        card.classList.remove('flash-ok');
+
+        const badge = card.querySelector('.done-badge');
+        if (badge) badge.classList.toggle('hidden', !isDone);
+
+        if (isActive && scrollActive) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    function renderProgress() {
+      const total = state.flatBars.length || 1;
+      const curNum = state.currentIndex + 1;
+      document.getElementById('progressText').textContent = `第 ${curNum} / ${total} 格`;
+      document.getElementById('progressFill').style.width = `${Math.round((curNum / total) * 100)}%`;
+      const cur = state.flatBars[state.currentIndex];
+      document.getElementById('currentChordBadge').textContent = CHORDS[cur.chordKey].label;
     }
 
     function renderCurrentChordPills() {
@@ -853,29 +984,10 @@
         const isMatched = state.latchedNotes.has(pc) || activePCs.has(pc);
         const pill = document.createElement('span');
         pill.className = isMatched
-          ? 'px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-400 text-slate-950 shadow-[0_0_10px_rgba(52,211,153,0.6)] transition'
-          : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40 transition';
+          ? 'px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-400 text-slate-950 shadow-[0_0_8px_rgba(52,211,153,0.6)] transition'
+          : 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40 transition';
         pill.textContent = midiLabel(m);
         container.appendChild(pill);
-      });
-    }
-
-    function renderBarTimeline() {
-      const curBar = state.flatBars[state.currentIndex];
-      const sectionBars = state.flatBars.filter(b => b.sectionIdx === curBar.sectionIdx);
-      const container = document.getElementById('barTimeline');
-      container.innerHTML = '';
-
-      sectionBars.forEach((b) => {
-        const isCurrent = b.globalIdx === state.currentIndex;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = CHORDS[b.chordKey].label;
-        btn.className = isCurrent
-          ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 shadow transition'
-          : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/70 text-slate-400 hover:text-white border border-slate-700/60 transition';
-        btn.addEventListener('click', () => jumpToBar(b.globalIdx));
-        container.appendChild(btn);
       });
     }
 
@@ -911,19 +1023,6 @@
       });
     }
 
-    function renderLyricLine() {
-      const lines = state.userLyrics[state.songId] || [];
-      const text = (lines[state.currentIndex] || '').trim();
-      const el = document.getElementById('lyricDisplay');
-      if (text) {
-        el.textContent = text;
-      } else if (lines.length > 0) {
-        el.innerHTML = '<span class="text-slate-600 text-xs">（呢格未填歌詞）</span>';
-      } else {
-        el.innerHTML = '<span class="text-slate-500 text-xs">（可按右上角「貼歌詞」自行填入歌詞對位）</span>';
-      }
-    }
-
     // =========================================================================
     // 9. Web MIDI API Support
     // =========================================================================
@@ -934,7 +1033,7 @@
       if (!navigator.requestMIDIAccess) {
         dot.className = 'w-2 h-2 rounded-full bg-slate-500';
         label.textContent = '鍵盤／滑鼠';
-        if (showFeedback) showToast('呢個瀏覽器唔支援 Web MIDI，請用 Chrome／Edge 或直接用滑鼠／鍵盤');
+        if (showFeedback) showToast('請用 Chrome／Edge 喺 GitHub Pages 網址打開以連接 USB MIDI');
         return;
       }
 
@@ -945,17 +1044,14 @@
             input.onmidimessage = (msg) => {
               const [status, note, velocity] = msg.data;
               const cmd = status & 0xf0;
-              if (cmd === 0x90 && velocity > 0) {
-                handleNoteOn(note, 'midi');
-              } else if (cmd === 0x80 || (cmd === 0x90 && velocity === 0)) {
-                handleNoteOff(note);
-              }
+              if (cmd === 0x90 && velocity > 0) handleNoteOn(note);
+              else if (cmd === 0x80 || (cmd === 0x90 && velocity === 0)) handleNoteOff(note);
             };
           });
 
           if (inputs.length > 0) {
             dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
-            label.textContent = `MIDI：${inputs[0].name.slice(0, 14)}`;
+            label.textContent = `MIDI：${inputs[0].name.slice(0, 12)}`;
             if (showFeedback) showToast(`已連接 MIDI：${inputs[0].name}`);
           } else {
             dot.className = 'w-2 h-2 rounded-full bg-amber-400';
@@ -969,7 +1065,7 @@
       }).catch(() => {
         dot.className = 'w-2 h-2 rounded-full bg-slate-500';
         label.textContent = '鍵盤／滑鼠';
-        if (showFeedback) showToast('未能讀取 MIDI 裝置，已切換為滑鼠／鍵盤模式');
+        if (showFeedback) showToast('目前環境未能讀取 MIDI，請於 GitHub Pages 用 Chrome 開啟');
       });
     }
 
@@ -985,7 +1081,6 @@
     // 10. Event Wiring & Init
     // =========================================================================
     function initEvents() {
-      // Populate song dropdown
       const songSelect = document.getElementById('songSelect');
       SONGS.forEach((s) => {
         const opt = document.createElement('option');
@@ -995,11 +1090,6 @@
       });
       songSelect.addEventListener('change', (e) => loadSong(e.target.value));
 
-      // Prev / Next Card clicks
-      document.getElementById('prevCard').addEventListener('click', () => advanceChord(-1));
-      document.getElementById('nextCard').addEventListener('click', () => advanceChord(1));
-
-      // Mode Toggle
       const modeWaitBtn = document.getElementById('modeWaitBtn');
       const modeAutoBtn = document.getElementById('modeAutoBtn');
 
@@ -1007,63 +1097,57 @@
         stopAutoPlay();
         state.mode = 'wait';
         state.latchedNotes.clear();
-        modeWaitBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-500 text-slate-950 shadow';
-        modeAutoBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white';
+        modeWaitBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-amber-500 text-slate-950 shadow';
+        modeAutoBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white';
         updatePlayPauseBtn();
-        renderAll();
+        renderAll(false);
       });
 
       modeAutoBtn.addEventListener('click', () => {
         state.mode = 'auto';
         state.latchedNotes.clear();
-        modeAutoBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-500 text-slate-950 shadow';
-        modeWaitBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white';
+        modeAutoBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-amber-500 text-slate-950 shadow';
+        modeWaitBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white';
         updatePlayPauseBtn();
-        renderAll();
+        renderAll(false);
       });
 
-      // Play/Pause Auto
       document.getElementById('playPauseBtn').addEventListener('click', () => {
         if (state.isPlaying) stopAutoPlay();
         else startAutoPlay();
       });
 
-      // Hear Current Chord
       document.getElementById('hearChordBtn').addEventListener('click', () => {
         const bar = state.flatBars[state.currentIndex];
         playChordSound(bar.chordKey, true);
       });
 
-      // Loop Section
       const loopBtn = document.getElementById('loopSectionBtn');
       loopBtn.addEventListener('click', () => {
         state.loopSection = !state.loopSection;
-        loopBtn.textContent = state.loopSection ? '🔁 單段循環：開' : '🔁 單段循環：關';
+        loopBtn.textContent = state.loopSection ? '🔁 單段：開' : '🔁 單段：關';
         loopBtn.className = state.loopSection
-          ? 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/50 transition'
-          : 'px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition';
+          ? 'px-2.5 py-1 rounded-xl text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/50 transition'
+          : 'px-2.5 py-1 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition';
       });
 
-      // Reset
       document.getElementById('resetBtn').addEventListener('click', () => {
         stopAutoPlay();
+        state.completedBars.clear();
         jumpToBar(0);
       });
 
-      // BPM Slider
       document.getElementById('bpmSlider').addEventListener('input', (e) => {
         state.bpm = Number(e.target.value);
         document.getElementById('bpmVal').textContent = String(state.bpm);
       });
 
-      // Mute
       const muteBtn = document.getElementById('muteBtn');
       muteBtn.addEventListener('click', () => {
         state.muted = !state.muted;
         muteBtn.textContent = state.muted ? '🔇 靜音' : '🔊 有聲';
       });
 
-      // MIDI Scan button
       document.getElementById('midiBtn').addEventListener('click', () => initMIDI(true));
 
       // Lyrics Modal
@@ -1087,14 +1171,15 @@
         const lines = input.value.split('\n');
         state.userLyrics[state.songId] = lines.every(l => !l.trim()) ? [] : lines;
         try {
-          localStorage.setItem('chordplay_lyrics_v1', JSON.stringify(state.userLyrics));
+          localStorage.setItem('chordplay_lyrics_v2', JSON.stringify(state.userLyrics));
         } catch (e) {}
-        renderLyricLine();
+        buildFullSongSheet();
+        renderAll(true);
         closeModal();
-        showToast('已套用自訂歌詞');
+        showToast('已套用自訂歌詞到全曲譜面');
       });
 
-      // Computer Keyboard Support
+      // Keyboard Shortcuts
       window.addEventListener('keydown', (e) => {
         if (modal.classList.contains('flex')) return;
         if (e.repeat) return;
@@ -1112,16 +1197,12 @@
         }
 
         const midi = PC_KEY_MAP[e.key.toLowerCase()];
-        if (midi !== undefined) {
-          handleNoteOn(midi, 'keyboard');
-        }
+        if (midi !== undefined) handleNoteOn(midi);
       });
 
       window.addEventListener('keyup', (e) => {
         const midi = PC_KEY_MAP[e.key.toLowerCase()];
-        if (midi !== undefined) {
-          handleNoteOff(midi);
-        }
+        if (midi !== undefined) handleNoteOff(midi);
       });
     }
 
